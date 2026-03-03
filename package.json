@@ -1,0 +1,89 @@
+{
+  "name": "devresume-intelligence",
+  "displayName": "DevResume Intelligence",
+  "description": "Analyzes your workspace, generates resume bullet points, and provides ATS compatibility scoring against job descriptions.",
+  "version": "1.1.0",
+  "publisher": "devresume",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "resume",
+    "ATS",
+    "job",
+    "career",
+    "AI",
+    "developer"
+  ],
+  "activationEvents": [
+    "onCommand:devresume.generateResume",
+    "onCommand:devresume.importGitHub",
+    "onCommand:devresume.editProfile",
+    "onCommand:devresume.atsAnalyzer",
+    "onCommand:devresume.setApiKey"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "devresume.generateResume",
+        "title": "DevResume: Generate Resume Bullets"
+      },
+      {
+        "command": "devresume.importGitHub",
+        "title": "DevResume: Import Projects from GitHub"
+      },
+      {
+        "command": "devresume.editProfile",
+        "title": "DevResume: Edit Profile"
+      },
+      {
+        "command": "devresume.atsAnalyzer",
+        "title": "DevResume: ATS Resume Analyzer"
+      },
+      {
+        "command": "devresume.setApiKey",
+        "title": "DevResume: Set OpenAI API Key"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "devresume.generateResume",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DevResume Intelligence",
+      "properties": {
+        "devresume.openaiApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Your OpenAI API key for AI-powered features. [Get one here](https://platform.openai.com/api-keys). The extension will prompt you to set this when you first use an AI feature.",
+          "order": 1
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
