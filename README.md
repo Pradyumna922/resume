@@ -46,4 +46,3 @@ AI features require an OpenAI API key:
 
 ## License
 
-MIT
