@@ -51,9 +51,14 @@ import {
   tailorResumeForJob,
   generateInterviewPrep,
   generateAIBullets,
-  promptForApiKey,
   AIATSResult,
 } from "./aiService";
+import {
+  configureApiKey,
+  getStoredApiKey,
+  removeApiKey,
+  testOpenAIConnection,
+} from "./services/openaiService";
 
 /** Cache the latest analyses so we can refresh the dashboard */
 let cachedAnalyses: ProjectAnalysis[] = [];
@@ -66,7 +71,21 @@ let lastJobDescription = "";
  * Called when the extension is activated.
  */
 export function activate(context: vscode.ExtensionContext): void {
-  console.log("DevResume Intelligence is now active.");
+  void getStoredApiKey(context).then((key) => {
+    if (!key) {
+      void vscode.window
+        .showWarningMessage(
+          "Resume Intelligence requires your own OpenAI API key to use AI features.",
+          "Configure API Key",
+        )
+        .then((choice) => {
+          if (choice === "Configure API Key") {
+            return configureApiKey(context);
+          }
+          return undefined;
+        });
+    }
+  });
 
   // Main command: scan workspace + show dashboard
   context.subscriptions.push(
@@ -97,11 +116,35 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
   );
 
-  // Set OpenAI API Key command
+  // Configure OpenAI API Key command
   context.subscriptions.push(
-    vscode.commands.registerCommand("devresume.setApiKey", async () => {
-      await promptForApiKey();
+    vscode.commands.registerCommand("devresume.configureApiKey", async () => {
+      await configureApiKey(context, "configure");
     }),
+  );
+
+  // Update OpenAI API Key command
+  context.subscriptions.push(
+    vscode.commands.registerCommand("devresume.updateApiKey", async () => {
+      await configureApiKey(context, "update");
+    }),
+  );
+
+  // Remove OpenAI API Key command
+  context.subscriptions.push(
+    vscode.commands.registerCommand("devresume.removeApiKey", async () => {
+      await removeApiKey(context);
+    }),
+  );
+
+  // Test OpenAI Connection command
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "devresume.testOpenAIConnection",
+      async () => {
+        await testOpenAIConnection(context);
+      },
+    ),
   );
 }
 
@@ -132,7 +175,6 @@ async function runPipeline(context: vscode.ExtensionContext): Promise<void> {
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : String(error);
     vscode.window.showErrorMessage(`DevResume Error: ${msg}`);
-    console.error("[DevResume]", error);
   }
 }
 
@@ -445,7 +487,7 @@ function openDashboard(
           title: `AI — Generating bullets for ${projectName}...`,
         },
         async () => {
-          const bullets = await generateAIBullets(match.metadata);
+          const bullets = await generateAIBullets(context, match.metadata);
           if (bullets.length > 0) {
             const content = bullets.map((b) => `• ${b}`).join("\n");
             const choice = await vscode.window.showInformationMessage(
@@ -530,7 +572,7 @@ async function openATSAnalyzer(
             // Run keyword-based + AI analysis in parallel
             const [result, aiResult] = await Promise.all([
               Promise.resolve(analyzeATS(jobDescription, resume)),
-              analyzeATSWithAI(jobDescription, resume).catch(
+              analyzeATSWithAI(context, jobDescription, resume).catch(
                 (): AIATSResult | null => null,
               ),
             ]);
@@ -570,6 +612,7 @@ async function openATSAnalyzer(
                   },
                   async () => {
                     const letter = await generateCoverLetter(
+                      context,
                       lastJobDescription,
                       resume,
                     );
@@ -586,6 +629,7 @@ async function openATSAnalyzer(
                   },
                   async () => {
                     const tailored = await tailorResumeForJob(
+                      context,
                       lastJobDescription,
                       resume,
                     );
@@ -603,6 +647,7 @@ async function openATSAnalyzer(
                   },
                   async () => {
                     const prep = await generateInterviewPrep(
+                      context,
                       lastJobDescription,
                       resume,
                     );
@@ -665,7 +710,7 @@ import { AITailoredResume, AIInterviewPrep } from "./aiService";
 
 function formatTailoredResume(t: AITailoredResume): string {
   if (!t.tailoredTitle && !t.tailoredSummary && t.tailoredSkills.length === 0) {
-    return "⚠️ AI Resume Tailoring Failed\n\nYour API key may have exceeded its quota.\n\nTo fix this:\n1. Check your usage at https://platform.openai.com/usage\n2. Ensure your API key is valid at https://platform.openai.com/api-keys\n3. Set it via: Settings → DevResume → OpenAI API Key\n4. Try again";
+    return "⚠️ AI Resume Tailoring Failed\n\nYour OpenAI account may have exceeded its quota.\n\nTo fix this:\n1. Check your usage at https://platform.openai.com/usage\n2. Ensure your API key is valid at https://platform.openai.com/api-keys\n3. Run Resume Intelligence: Test OpenAI Connection\n4. Try again";
   }
   const lines: string[] = [];
   if (t.tailoredTitle) {
@@ -698,7 +743,7 @@ function formatTailoredResume(t: AITailoredResume): string {
 
 function formatInterviewPrep(prep: AIInterviewPrep[]): string {
   if (prep.length === 0) {
-    return "⚠️ AI Interview Prep Failed\n\nYour API key may have exceeded its quota.\n\nTo fix this:\n1. Check your usage at https://platform.openai.com/usage\n2. Ensure your API key is valid at https://platform.openai.com/api-keys\n3. Set it via: Settings → DevResume → OpenAI API Key\n4. Try again";
+    return "⚠️ AI Interview Prep Failed\n\nYour OpenAI account may have exceeded its quota.\n\nTo fix this:\n1. Check your usage at https://platform.openai.com/usage\n2. Ensure your API key is valid at https://platform.openai.com/api-keys\n3. Run Resume Intelligence: Test OpenAI Connection\n4. Try again";
   }
   const lines: string[] = ["🎤 INTERVIEW PREPARATION\n"];
   for (let i = 0; i < prep.length; i++) {

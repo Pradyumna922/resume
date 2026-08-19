@@ -1,9 +1,21 @@
 .vscode/**
 .vscode-test/**
-src/**
+.git/**
+.venv/**
 node_modules/**
-*.vsix
-.gitignore
-tsconfig.json
+src/**
 **/*.ts
 **/*.map
+**/*.docx
+**/*.log
+**/*.vsix
+.gitignore
+LICENSE
+README.md
+icon.png
+# Keep required package artifacts
+!out/**
+!package.json
+!logo.png
+!README.md
+!LICENSE

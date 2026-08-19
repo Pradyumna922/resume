@@ -2,18 +2,27 @@
   "name": "devresume-intelligence",
   "displayName": "DevResume Intelligence",
   "description": "Analyzes your workspace, generates resume bullet points, and provides ATS compatibility scoring against job descriptions.",
-  "version": "1.1.0",
-  "publisher": "devresume",
-  "icon": "icon.png",
+  "version": "1.2.0",
+  "publisher": "PradyumnaShukla0812",
+  "icon": "logo.png",
+  "galleryBanner": {
+    "color": "#0b1220",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/Pradyumna922/resume"
+  },
+  "homepage": "https://github.com/Pradyumna922/resume",
+  "bugs": {
+    "url": "https://github.com/Pradyumna922/resume/issues"
   },
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
+    "AI",
     "Other"
   ],
   "keywords": [
@@ -23,13 +32,6 @@
     "career",
     "AI",
     "developer"
-  ],
-  "activationEvents": [
-    "onCommand:devresume.generateResume",
-    "onCommand:devresume.importGitHub",
-    "onCommand:devresume.editProfile",
-    "onCommand:devresume.atsAnalyzer",
-    "onCommand:devresume.setApiKey"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -51,8 +53,20 @@
         "title": "DevResume: ATS Resume Analyzer"
       },
       {
-        "command": "devresume.setApiKey",
-        "title": "DevResume: Set OpenAI API Key"
+        "command": "devresume.configureApiKey",
+        "title": "Resume Intelligence: Configure OpenAI API Key"
+      },
+      {
+        "command": "devresume.updateApiKey",
+        "title": "Resume Intelligence: Update OpenAI API Key"
+      },
+      {
+        "command": "devresume.removeApiKey",
+        "title": "Resume Intelligence: Remove OpenAI API Key"
+      },
+      {
+        "command": "devresume.testOpenAIConnection",
+        "title": "Resume Intelligence: Test OpenAI Connection"
       }
     ],
     "menus": {
@@ -64,15 +78,7 @@
       ]
     },
     "configuration": {
-      "title": "DevResume Intelligence",
-      "properties": {
-        "devresume.openaiApiKey": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "Your OpenAI API key for AI-powered features. [Get one here](https://platform.openai.com/api-keys). The extension will prompt you to set this when you first use an AI feature.",
-          "order": 1
-        }
-      }
+      "title": "DevResume Intelligence"
     }
   },
   "scripts": {
