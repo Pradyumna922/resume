@@ -76,4 +76,3 @@ Found a bug or have an idea? [Open an issue on GitHub](https://github.com/Pradyu
 
 ## License
 
-MIT
